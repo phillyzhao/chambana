@@ -93,7 +93,7 @@ describe("shared library saved mission contract", () => {
       catalog
         .filter((item) => item.placement === "play")
         .map((item) => item.title),
-    ).toEqual(["Moonwalk past Alma", "Everybody jump", "Backwards high-five"]);
+    ).toEqual(["Hit the Griddy at Alma", "Everybody jump", "Backwards high-five"]);
     for (const item of catalog) {
       const title = renderToStaticMarkup(createElement("h2", null, item.title));
       expect(item.placement === "play" ? play : missions).toContain(title);

@@ -1,6 +1,6 @@
 # Chambana
 
-Chambana is a web app for local challenges in Urbana–Champaign, like “Moonwalk past Alma.”
+Chambana is a web app for local challenges in Urbana–Champaign, like “Hit the Griddy at Alma.”
 Members submit a private photo or video and earn points called nuts when the owner approves it.
 The waitlist is public. To join, you need an access code and a verified `@illinois.edu` email address. [Open Chambana](https://playchambana.com)
 
