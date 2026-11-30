@@ -1,31 +1,16 @@
 # Chambana
 
-Chambana is a gated Urbana–Champaign challenge app with verified member accounts, private photo/video proof, owner review, and earned nuts.
-The separate legacy group-challenge beta was retired on October 28, 2026.
-A native iOS build and App Store release are still upcoming.
+Chambana is a web app for local challenges in Urbana–Champaign, like “Moonwalk past Alma.”
+Members submit a private photo or video and earn points called nuts when the owner approves it.
+The waitlist is public. To join, you need an access code and a verified `@illinois.edu` email address. [Open Chambana](https://playchambana.com)
 
-Start with the [compact handoff](handoff.md) and [iOS launch plan](docs/ios-launch-handoff.md).
-These describe the November 12 baseline, launch gaps, and the next engineering task.
+## App routes
 
-## Current website
+- `/app` opens the member app. Use `/app?view=desktop` for the desktop layout. Both show the same submissions, decisions, and balance.
+- `/mission-admin` lets the owner edit, schedule, and publish challenges. `/mission-admin/submissions` is where the owner reviews photos and videos. Both require the private owner key.
+- `/design-preview` and `/design-preview?view=desktop` open the interactive demos with sample data.
 
-- `/` — public waitlist; Member sign in opens `/app`.
-- `/app` — real iPhone-layout account and participation flow.
-- `/app?view=desktop` — real desktop account and participation flow.
-- `/mission-admin` — protected owner catalog editor, scheduling, placement, and approval.
-- `/mission-admin/submissions` — protected owner proof-review queue.
-- `/design-preview` and `/design-preview?view=desktop` — interactive design demos with sample data.
-
-The real app retains the signed access-code gate.
-Members verify an `@illinois.edu` address with a numeric code, create a profile, submit required private media, and earn nuts only after owner approval.
-Accounts, submissions, review decisions, and balances are shared across layouts.
-Inbox and notifications display submission activity; member messaging is not implemented, and Groups is a placeholder.
-Bookmarks remain local UI state.
-
-The mobile bottom navigation contains Home, Missions, Play, Groups, and Inbox.
-Play has three challenges: Moonwalk past Alma, Everybody jump, and Backwards high-five.
-Missions has the other 22, with no overlap.
-Desktop retains four header tabs (Home, Missions, Groups, Inbox) and profile access; it has no dedicated Play navigation button yet.
+The [project handoff](handoff.md) covers current limitations. A [native iOS app](docs/ios-launch-handoff.md) is planned.
 
 Old beta routes redirect to the previews; their auth/actions, avatar endpoint, automatic verification, and email worker remain retired.
 The new member flow uses `/account/callback`, not the retired `/auth/callback`.
