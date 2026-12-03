@@ -50,9 +50,28 @@ test("the public homepage loads without the old waitlist or member links", async
   const response = await request("/");
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /<h1\b[^>]*>chambana\.<\/h1>/i);
+  assert.match(html, /<h1\b[^>]*aria-label="chambana\."/i);
+  assert.match(html, /<button\b[^>]*aria-expanded="false"[^>]*aria-controls="opening"/i);
+  assert.doesNotMatch(html, /data:audio\/mp4|second run received|routing slips in the job jacket/i);
   assert.doesNotMatch(html, /<form\b|member sign in|join the waitlist|iOS preview/i);
   assert.doesNotMatch(html, /href="\/(?:app|design-preview)[/"?#]/i);
+});
+
+test("only the solved word releases the recording", async t => {
+  const { checkWord } = await import("../src/app/check-word.ts");
+  const previous = process.env.CHAMBANA_OPENING_WORD;
+  t.after(() => {
+    if (previous === undefined) delete process.env.CHAMBANA_OPENING_WORD;
+    else process.env.CHAMBANA_OPENING_WORD = previous;
+  });
+  delete process.env.CHAMBANA_OPENING_WORD;
+  assert.deepEqual(await checkWord("sample"), { status: "unavailable" });
+  process.env.CHAMBANA_OPENING_WORD = "sample";
+  assert.deepEqual(await checkWord("another word"), { status: "wrong" });
+  const result = await checkWord("  SAM-ple ");
+  assert.equal(result.status, "solved");
+  assert.match(result.audio, /^data:audio\/mp4;base64,.+/);
+  assert.ok(result.transcript);
 });
 
 test("old pages and callbacks redirect to the clean homepage", async () => {
