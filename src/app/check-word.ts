@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -14,16 +15,19 @@ type WordResult =
       correction: string;
     };
 
-function normalizeWord(value: unknown): string | null {
+const publishedWordDigest = "963a76dc3ea273393f719cead9f33aa64f584f6a75f3dea2820228fa0a8f7198";
+
+function wordDigest(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 80) return null;
   const word = value.replace(/[\s\u2010\u2011-]+/g, "").toLowerCase();
-  return /^[a-z]+$/.test(word) ? word : null;
+  return /^[a-z]+$/.test(word) ? createHash("sha256").update(word).digest("hex") : null;
 }
 
 export async function checkWord(guess: string): Promise<WordResult> {
-  const answer = normalizeWord(process.env.CHAMBANA_OPENING_WORD);
+  const override = process.env.CHAMBANA_OPENING_WORD;
+  const answer = override === undefined ? publishedWordDigest : wordDigest(override);
   if (!answer) return { status: "unavailable" };
-  if (normalizeWord(guess) !== answer) return { status: "wrong" };
+  if (wordDigest(guess) !== answer) return { status: "wrong" };
 
   try {
     const audio = await readFile(

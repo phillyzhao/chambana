@@ -65,6 +65,8 @@ test("only the solved word releases the recording", async t => {
     else process.env.CHAMBANA_OPENING_WORD = previous;
   });
   delete process.env.CHAMBANA_OPENING_WORD;
+  assert.deepEqual(await checkWord("sample"), { status: "wrong" });
+  process.env.CHAMBANA_OPENING_WORD = "";
   assert.deepEqual(await checkWord("sample"), { status: "unavailable" });
   process.env.CHAMBANA_OPENING_WORD = "sample";
   assert.deepEqual(await checkWord("another word"), { status: "wrong" });

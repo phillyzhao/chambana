@@ -4,7 +4,7 @@ Chambana is an online puzzle hunt set in Champaign–Urbana. It starts with the 
 
 ## Run it locally
 
-Use Node 24 or newer and run `npm ci` to install the dependencies. For a fresh checkout, get the opening answer from the project owner and set `CHAMBANA_OPENING_WORD` in a local `.env.local` file. The server uses it to unlock the recording. Git ignores this file, and the hunt runs without Supabase.
+Use Node 24 or newer and run `npm ci` to install the dependencies. The published hunt runs from a fresh checkout without Supabase or an environment file. To try a different opening answer locally, set `CHAMBANA_OPENING_WORD` in `.env.local` and restart the server.
 
 Run `npm run dev` and open the address printed in the terminal. Run `npm run check` to build the site, check the types and run the tests.
 
