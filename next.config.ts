@@ -2,13 +2,11 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
-  outputFileTracingIncludes: {
-    "/mission-admin": ["./data/mission-library-seed.json"],
-  },
+  turbopack: { root: process.cwd() },
+  outputFileTracingRoot: process.cwd(),
+  outputFileTracingExcludes: { "/*": ["./archives/**/*"] },
   experimental: {
-    serverActions: { bodySizeLimit: "10mb" },
-    // ExFAT/macOS metadata can make persisted Turbopack caches unreadable.
-    // Keep the host default; opt out only in affected local environments.
+    // Keep disk caching optional on ExFAT development volumes.
     turbopackFileSystemCacheForDev:
       process.env.TURBOPACK_FILESYSTEM_CACHE !== "false",
     turbopackFileSystemCacheForBuild:
@@ -34,11 +32,12 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           {
             key: "Permissions-Policy",
-            value: "camera=(self), microphone=(), geolocation=()",
+            value: "camera=(), microphone=(), geolocation=()",
           },
         ],
       },
     ];
   },
 };
+
 export default config;

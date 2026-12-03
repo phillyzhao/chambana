@@ -2,19 +2,15 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: "Chambana · Bringing Chambana together.",
-    template: "%s · Chambana",
-  },
-  description:
-    "Bringing Chambana together. Explore Chambana’s desktop experience and iOS preview.",
+  title: "Chambana",
+  description: "Chambana in Champaign–Urbana, Illinois.",
 };
+
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#171717",
   viewportFit: "cover",
 };
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
