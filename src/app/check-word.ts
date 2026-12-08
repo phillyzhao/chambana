@@ -10,9 +10,6 @@ type WordResult =
   | {
       status: "solved";
       audio: string;
-      transcript: string;
-      original: string;
-      correction: string;
     };
 
 const publishedWordDigest = "963a76dc3ea273393f719cead9f33aa64f584f6a75f3dea2820228fa0a8f7198";
@@ -31,16 +28,12 @@ export async function checkWord(guess: string): Promise<WordResult> {
 
   try {
     const audio = await readFile(
-      join(process.cwd(), "assets", "print-room", "shift-note.m4a"),
+      join(process.cwd(), "assets", "foellinger", "recording.wav"),
     );
     if (!audio.length) return { status: "unavailable" };
     return {
       status: "solved",
-      audio: `data:audio/mp4;base64,${audio.toString("base64")}`,
-      transcript:
-        "Print room, end of shift. The posters were already stacked when the delivery instructions changed. I kept both routing slips in the job jacket. Check where the second run was meant to go.",
-      original: "Front desk",
-      correction: "Night desk",
+      audio: `data:audio/wav;base64,${audio.toString("base64")}`,
     };
   } catch {
     return { status: "unavailable" };

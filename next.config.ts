@@ -4,7 +4,7 @@ const config: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   turbopack: { root: process.cwd() },
   outputFileTracingRoot: process.cwd(),
-  outputFileTracingIncludes: { "/": ["./assets/print-room/shift-note.m4a"] },
+  outputFileTracingIncludes: { "/": ["./assets/foellinger/recording.wav"] },
   outputFileTracingExcludes: { "/*": ["./archives/**/*"] },
   experimental: {
     // Keep disk caching optional on ExFAT development volumes.

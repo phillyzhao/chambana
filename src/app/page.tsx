@@ -2,82 +2,63 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { checkWord } from "./check-word";
-import { FrontDesk } from "./front-desk";
-import { NightDesk } from "./night-desk";
+import { checkCostume } from "./check-costume";
 
 type Recording = Extract<Awaited<ReturnType<typeof checkWord>>, { status: "solved" }>;
-type EvidenceView = "recording" | "jacket" | "front" | "night" | "connected";
 
-function PrintRoom({ record, visible, onRestart }: { record: Recording; visible: boolean; onRestart: () => void }) {
-  const [view, setView] = useState<EvidenceView>("recording");
-  const scene = useRef<HTMLDivElement>(null);
-  const slips = [
-    { time: "19:12", desk: record.original },
-    { time: "19:26", desk: record.correction },
-  ] as const;
+function RecordingClue({ record, visible }: { record: Recording; visible: boolean }) {
+  const [guess, setGuess] = useState("");
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [solved, setSolved] = useState(false);
+  const recording = useRef<HTMLElement>(null);
+  const player = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    if (!visible) {
-      scene.current?.querySelector("audio")?.pause();
-      return;
+    if (visible) recording.current?.focus({ preventScroll: true });
+    else player.current?.pause();
+  }, [visible]);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!guess.trim() || busy) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const correct = await checkCostume(guess);
+      setSolved(correct);
+      setNotice(correct ? "Correct." : "try again");
+    } catch {
+      setNotice("Couldn’t check your answer. Try again.");
+    } finally {
+      setBusy(false);
     }
-    const heading = scene.current?.querySelector("h2");
-    heading?.focus({ preventScroll: true });
-    if (heading && heading.getBoundingClientRect().top < 0) {
-      heading.scrollIntoView({ block: "start" });
-    }
-  }, [view, visible]);
+  }
 
   return (
-    <div ref={scene}>
-      {view === "recording" && (
-        <article className="evidence">
-          <p className="imprint">Print room · Tape 01</p>
-          <h2 tabIndex={-1}>End of shift</h2>
-          <audio className="tape" controls preload="metadata" aria-label="End of shift recording" src={record.audio} />
-          <details className="transcript">
-            <summary>Read the transcript</summary>
-            <p>{record.transcript}</p>
-          </details>
-          <button className="paper-action" onClick={() => setView("jacket")}>Open the job jacket <span aria-hidden="true">↗</span></button>
-        </article>
-      )}
-      {view === "jacket" && (
-        <article className="evidence">
-          <p className="imprint">Print room · Job jacket 041</p>
-          <h2 tabIndex={-1}>Where did the posters go?</h2>
-          <div className="slips">
-            {slips.map((slip, index) => (
-              <button key={slip.time} className="slip" onClick={() => setView(index === 0 ? "front" : "night")}>
-                <span>Dispatch · {slip.time}</span>
-                <strong>{slip.desk}</strong>
-              </button>
-            ))}
+    <section ref={recording} tabIndex={-1} className="puzzle recording" aria-label="Recording">
+      <div className="recording-controls">
+        <audio ref={player} controls preload="metadata" aria-label="Play the clue" src={record.audio} />
+        <a className="recording-download" href={record.audio} download="recording.wav" aria-label="Save recording">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+          </svg>
+        </a>
+      </div>
+      {!solved && (
+        <form onSubmit={submit}>
+          <label className="sr-only" htmlFor="recording-answer">Your guess</label>
+          <div className="answer-line">
+            <input id="recording-answer" name="guess" value={guess} onChange={event => {
+              setGuess(event.target.value);
+              setNotice("");
+            }} readOnly={busy} maxLength={80} autoComplete="off" enterKeyHint="go" placeholder="Your guess" />
+            <button className="send" type="submit" disabled={busy || !guess.trim()} aria-label="Check your guess">→</button>
           </div>
-          <button className="text-action" onClick={() => setView("recording")}>Open the recording</button>
-        </article>
+        </form>
       )}
-      {view === "front" && <FrontDesk onOpenSlips={() => setView("jacket")} />}
-      {view === "night" && (
-        <NightDesk slips={slips} audio={record.audio} transcript={record.transcript} onConnect={() => setView("connected")} />
-      )}
-      {view === "connected" && (
-        <article className="evidence">
-          <p className="imprint">Switchboard · Line connected</p>
-          <h2 tabIndex={-1}>The night editor picks up.</h2>
-          <p className="editor-quote">“We ran one extra for the print crew. Turn it over.”</p>
-          <details className="poster">
-            <summary>Turn over the poster</summary>
-            <figure className="crew-pass">
-              <figcaption>Job 041 · After hours</figcaption>
-              <strong>After the last set</strong>
-              <span>Admit one · Print crew</span>
-            </figure>
-          </details>
-          <button className="text-action" onClick={onRestart}>Try the opening again</button>
-        </article>
-      )}
-    </div>
+      <p className="feedback" role="status">{notice}</p>
+    </section>
   );
 }
 
@@ -94,13 +75,6 @@ export default function Home() {
     wordmark.current?.focus({ preventScroll: true });
   }
 
-  function restart() {
-    setRecord(null);
-    setGuess("");
-    setNotice("");
-    goHome();
-  }
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !guess.trim()) return;
@@ -109,7 +83,7 @@ export default function Home() {
     try {
       const result = await checkWord(guess);
       if (result.status === "solved") setRecord(result);
-      else if (result.status === "wrong") setNotice("That word didn’t open it. Try another.");
+      else if (result.status === "wrong") setNotice("try again");
       else setNotice("The recording is unavailable. Try again in a moment.");
     } catch {
       setNotice("The recording is unavailable. Try again in a moment.");
@@ -143,7 +117,7 @@ export default function Home() {
               </form>
             </section>
           )}
-          {record && <PrintRoom record={record} visible={open} onRestart={restart} />}
+          {record && <RecordingClue record={record} visible={open} />}
         </div>
       </div>
       <p className="place">Champaign–Urbana</p>
